@@ -285,6 +285,7 @@ jobs:
                                   Text("PREVIEW", Modifier.align(Alignment.BottomStart).padding(10.dp).clip(CircleShape).background(Color.White.copy(alpha = .85f)).padding(horizontal = 11.dp, vertical = 5.dp), color = Color(0xFF075C9B), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                               }
                           }
+                          }
                           Row(Modifier.fillMaxWidth().padding(top = 13.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                               Button(onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo)) }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(15.dp)) { Text("Choose photo/video") }
                               OutlinedButton(onClick = {
