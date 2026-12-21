@@ -70,6 +70,11 @@ jobs:
                   versionName = "1.${System.getenv("GITHUB_RUN_NUMBER") ?: "0"}"
                   buildConfigField("String", "RELEASE_REPO", "\"${System.getenv("GITHUB_REPOSITORY") ?: "Veerji8577/Wallpaper-change-app-for-publishing-"}\"")
               }
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+              kotlinOptions { jvmTarget = "17" }
               buildFeatures { compose = true; buildConfig = true }
               signingConfigs {
                   create("release") {
@@ -104,6 +109,7 @@ jobs:
           cat > app/src/main/AndroidManifest.xml <<'EOF'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
               <uses-permission android:name="android.permission.INTERNET" />
+              <uses-permission android:name="android.permission.SET_WALLPAPER" />
               <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
               <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
               <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
@@ -118,7 +124,9 @@ jobs:
                       <intent-filter><action android:name="android.service.wallpaper.WallpaperService" /></intent-filter>
                       <meta-data android:name="android.service.wallpaper" android:resource="@xml/wallpaper" />
                   </service>
-                  <receiver android:name=".ReminderReceiver" android:exported="false" />
+                  <receiver android:name=".ReminderReceiver" android:exported="true">
+                      <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /></intent-filter>
+                  </receiver>
                   <receiver android:name=".UpdateReceiver" android:exported="false">
                       <intent-filter><action android:name="android.intent.action.DOWNLOAD_COMPLETE" /></intent-filter>
                   </receiver>
@@ -447,6 +455,7 @@ jobs:
 
           class ReminderReceiver : BroadcastReceiver() {
               override fun onReceive(context: Context, intent: Intent?) {
+                  if (intent?.action == Intent.ACTION_BOOT_COMPLETED) { schedule(context); return }
                   val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
                   if (Build.VERSION.SDK_INT >= 26) manager.createNotificationChannel(NotificationChannel("daily_wallpaper", "Daily wallpaper reminder", NotificationManager.IMPORTANCE_DEFAULT))
                   val builder = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(context, "daily_wallpaper") else Notification.Builder(context)
